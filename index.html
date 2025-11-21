@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aide Express Étudiants</title>
+<style>
+:root{
+  --bg:#1c0033;
+  --card:#1a002d;
+  --accent:#bb33ff;
+  --accent-dark:#6a00ff;
+  --hover:#9a00cc;
+  --muted:#d1c0ff;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  font-family:'Inter', sans-serif;
+  background: linear-gradient(270deg,#1c0033,#330066,#1c0033);
+  background-size:600% 600%;
+  animation: gradientBG 15s ease infinite;
+  color:#fff;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden;
+}
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+#app{
+  width:100%; max-width:420px; padding-bottom:80px;
+}
+header{text-align:center;margin:12px 0;}
+h1{
+  margin:0;
+  font-size:2rem;
+  text-shadow:0 4px 12px rgba(0,0,0,0.7);
+  background: linear-gradient(90deg, #bb33ff, #6a00ff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.screen{
+  display:none;
+  opacity:0;
+  transform:translateY(30px) scale(0.95);
+  transition:0.5s;
+  position:relative;
+}
+.screen.active{
+  display:block;
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+.menu-box{
+  background:var(--card);
+  padding:25px;
+  border-radius:20px;
+  text-align:center;
+  box-shadow:0 8px 25px rgba(0,0,0,0.8);
+  animation: fadeIn 0.8s ease;
+}
+@keyframes fadeIn{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+.btn{
+  display:block;
+  width:80%;
+  max-width:220px;
+  margin:15px auto;
+  padding:16px 20px;
+  border-radius:16px;
+  background: linear-gradient(90deg,var(--accent), var(--accent-dark));
+  color:#fff;
+  font-weight:700;
+  border:none;
+  cursor:pointer;
+  font-size:1.1rem;
+  transition: all 0.3s ease;
+  box-shadow:0 6px 18px rgba(0,0,0,0.7);
+}
+.btn:hover{
+  transform:scale(1.08);
+  background:linear-gradient(90deg,var(--hover), var(--accent-dark));
+  box-shadow:0 8px 22px rgba(0,0,0,0.85);
+}
+.list-item{
+  background:rgba(255,255,255,0.05);
+  margin:12px 0;
+  padding:16px;
+  border-radius:16px;
+  cursor:pointer;
+  transition: all 0.3s ease;
+  box-shadow:0 3px 12px rgba(0,0,0,0.5);
+  backdrop-filter:blur(3px);
+}
+.list-item:hover{
+  background:rgba(187,51,255,0.25);
+  transform:translateX(8px);
+  box-shadow:0 6px 18px rgba(187,51,255,0.6);
+}
+.back-btn{
+  position:absolute;
+  top:10px;
+  left:10px;
+  display:inline-block;
+  color:var(--accent);
+  cursor:pointer;
+  font-weight:700;
+  transition:0.3s;
+}
+.back-btn:hover{
+  color:var(--hover);
+  text-decoration:underline;
+}
+a{
+  text-decoration:none;
+  color:var(--accent);
+  font-weight:700;
+  display:block;
+  padding:10px 14px;
+  border-radius:12px;
+  transition:0.3s;
+  background:rgba(255,255,255,0.05);
+}
+a:hover{
+  background:rgba(187,51,255,0.25);
+  color:#fff;
+  transform:translateX(5px);
+}
+#channel-list{
+  max-height:300px;
+  overflow-y:auto;
+  padding-right:4px;
+}
+#channel-list::-webkit-scrollbar{
+  width:6px;
+}
+#channel-list::-webkit-scrollbar-thumb{
+  background:var(--accent);
+  border-radius:3px;
+}
+.pub{
+  position:fixed;
+  bottom:20px;
+  width:100%;
+  max-width:420px;
+  text-align:center;
+  padding:10px;
+  background:rgba(255,255,255,0.08);
+  color:#fff;
+  font-size:0.8rem;
+  box-shadow:0 -2px 12px rgba(0,0,0,0.5);
+  border-radius:14px;
+  backdrop-filter:blur(6px);
+  z-index:100;
+  animation:fadeInPub 2s ease;
+}
+@keyframes fadeInPub{
+  from{opacity:0; transform:translateY(20px);}
+  to{opacity:1; transform:translateY(0);}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>Mar7ba bikom</h1></header>
+
+  <section id="home" class="screen active">
+    <div class="menu-box">
+      <button class="btn" onclick="showScreen('semester')">Commencer</button>
+    </div>
+  </section>
+
+  <section id="semester" class="screen">
+    <div class="menu-box">
+      <h2>Choisis le semestre</h2>
+      <div class="list-item" onclick="selectSemester('3')">Semestre 3</div>
+      <div class="list-item" onclick="selectSemester('4')">Semestre 4</div>
+      <div class="back-btn" onclick="showScreen('home')">← Retour</div>
+    </div>
+  </section>
+
+  <section id="module" class="screen">
+    <div class="menu-box">
+      <div class="back-btn" onclick="showScreen('semester')">← Retour</div>
+      <h2>Choisis le module</h2>
+      <div id="module-list"></div>
+    </div>
+  </section>
+
+  <section id="channels" class="screen">
+    <div class="menu-box">
+      <div class="back-btn" onclick="showScreen('module')">← Retour</div>
+      <h2 id="module-title"></h2>
+      <div id="channel-list"></div>
+    </div>
+  </section>
+
+  <div class="pub">Développé par Ilyes & Nassim</div>
+</div>
+
+<script>
+'use strict';
+const modules = {
+  "Théorie des graphes":[
+    {name:"e-lasse9 : Algorithmes Graphes", link:"https://www.youtube.com/watch?v=HXOJEezQ-ag"},
+    {name:"Hadjer GR Théorie des graphes", link:"https://www.youtube.com/watch?v=1k6vDapPVt4"},
+    {name:"Méthode Maths Graphes", link:"https://www.methodemaths.fr/theorie_des_graphes/"}
+  ],
+  "ASD3":[
+    {name:"William Fiset - Structures de données", link:"https://www.youtube.com/watch?v=2_PAryMC-5w"},
+    {name:"Donald Programmer - Algorithmes", link:"https://www.youtube.com/watch?v=2_PAryMC-5w"},
+    {name:"FreeCodeCamp.org - Algorithmes", link:"https://www.youtube.com/watch?v=8hly31xKli0"}
+  ],
+  "Méthodes numériques":[
+    {name:"Numerical Methods - MIT", link:"https://www.youtube.com/watch?v=0Tt4y_ez2hA"},
+    {name:"Khan Academy - Méthodes Numériques", link:"https://www.youtube.com/watch?v=5hHJ-1UBKbk"},
+    {name:"NPTEL - Numerical Methods", link:"https://www.youtube.com/watch?v=2G1r4sDKGd0"}
+  ],
+  "Logique mathématique":[
+    {name:"Maths Academy", link:"https://www.youtube.com/watch?v=8vHBhZikmY0"},
+    {name:"Maths et Info", link:"https://www.youtube.com/watch?v=vHz-1R4K6hU"},
+    {name:"Science4All - Logique", link:"https://www.youtube.com/watch?v=O2XKphf4bKQ"}
+  ],
+  "Systèmes d’information":[
+    {name:"Onur Mutlu - System Design", link:"https://www.youtube.com/watch?v=ojP1trdsngo"},
+    {name:"System Info Basics", link:"https://www.youtube.com/watch?v=TpZ2KpG4r7s"},
+    {name:"Intro SI - YouTube", link:"https://www.youtube.com/watch?v=1M4mQaL7W9I"}
+  ],
+  "Architecture des ordinateurs":[
+    {name:"Cours Architecture MCIL BBA", link:"https://www.youtube.com/watch?v=o-AZCrc84Tc"},
+    {name:"Technical_Skills - Architecture", link:"https://www.youtube.com/watch?v=Oi0ra23Giok"},
+    {name:"Computer Architecture Resources", link:"https://www.reddit.com/r/ComputerEngineering/comments/d8nk0w/"}
+  ]
+};
+let currentSemester=null;
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+function selectSemester(sem){currentSemester=sem;const moduleList=document.getElementById('module-list');moduleList.innerHTML='';Object.keys(modules).forEach(m=>{const div=document.createElement('div');div.className='list-item';div.textContent=m;div.onclick=()=>showChannels(m);moduleList.appendChild(div);});showScreen('module');}
+function showChannels(moduleName){document.getElementById('module-title').textContent=moduleName;const channelList=document.getElementById('channel-list');channelList.innerHTML='';modules[moduleName].forEach(c=>{const a=document.createElement('a');a.href=c.link;a.target='_blank';a.textContent=c.name;channelList.appendChild(a);});showScreen('channels');}
+</script>
+</body>
+</html>
